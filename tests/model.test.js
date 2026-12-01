@@ -47,3 +47,20 @@ test('duplicate IDs are repaired and 1000 shortcuts are supported', () => {
   const parsed = validateState(state);
   assert.equal(new Set(parsed.shortcuts.map(s => s.id)).size, 1000);
 });
+test('initialState provides generic starter shortcuts with unique IDs', () => {
+  const state = initialState();
+  assert.deepEqual(
+    state.shortcuts.map(({ name, url }) => [name, url]),
+    [
+      ['Google', 'https://www.google.com/'],
+      ['YouTube', 'https://www.youtube.com/'],
+      ['Wikipedia', 'https://www.wikipedia.org/'],
+      ['GitHub', 'https://github.com/'],
+      ['Gmail', 'https://mail.google.com/'],
+      ['Google Drive', 'https://drive.google.com/']
+    ]
+  );
+  assert.equal(new Set(state.shortcuts.map(s => s.id)).size, 6);
+  assert.ok(state.shortcuts.every(s => typeof s.id === 'string' && s.id.length > 0));
+  assert.deepEqual(validateState(state), state);
+});

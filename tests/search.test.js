@@ -13,7 +13,7 @@ test('AI Mode opens without a query, regular search stays distinct', () => {
   assert.equal(searchDestination('example.com', true).isSearch, true);
 });
 test('local suggestions match names, URLs and recent searches', () => {
-  const shortcuts = [{ name: 'GitHub', url: 'https://github.com/' }, { name: '知乎', url: 'https://zhihu.com/' }];
+  const shortcuts = [{ name: 'GitHub', url: 'https://github.com/' }, { name: '维基百科', url: 'https://www.wikipedia.org/' }];
   const matches = localSuggestions('git', shortcuts, ['git tutorial']);
   assert.ok(matches.some(item => item.type === 'shortcut' && item.value === 'https://github.com/'));
   assert.ok(matches.some(item => item.type === 'history' && item.value === 'git tutorial'));

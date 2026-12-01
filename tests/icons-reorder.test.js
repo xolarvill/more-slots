@@ -5,7 +5,7 @@ import { reorderVisible } from '../extension/reorder.js';
 
 test('icons use exact Chrome cache then origin then website, without brand overrides', () => {
   const runtime = 'chrome-extension://test/_favicon/';
-  for (const page of ['https://www.zhihu.com/follow', 'https://www.bilibili.com/video/test', 'https://example.com/a']) {
+  for (const page of ['https://example.org/docs/guide', 'https://example.net/video/test', 'https://example.com/a']) {
     const sources = iconSources(page, runtime);
     assert.equal(new URL(sources[0].url).searchParams.get('pageUrl'), page);
     assert.equal(new URL(sources[1].url).searchParams.get('pageUrl'), `${new URL(page).origin}/`);

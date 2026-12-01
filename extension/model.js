@@ -22,6 +22,6 @@ export function validateState(value) {
 }
 export function initialState() {
   return { version: 1, settings: { ...DEFAULT_SETTINGS }, shortcuts: [
-    ['YouTube', 'https://www.youtube.com/'], ['BMF', 'https://www.bilibili.com/'], ['GitHub', 'https://github.com/'], ['知乎', 'https://www.zhihu.com/'], ['Trading View', 'https://www.tradingview.com/'], ['Schwab', 'https://www.schwab.com/']
+    ['Google', 'https://www.google.com/'], ['YouTube', 'https://www.youtube.com/'], ['Wikipedia', 'https://www.wikipedia.org/'], ['GitHub', 'https://github.com/'], ['Gmail', 'https://mail.google.com/'], ['Google Drive', 'https://drive.google.com/']
   ].map(([name, url]) => ({ id: crypto.randomUUID(), name, url })) };
 }
