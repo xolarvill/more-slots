@@ -110,7 +110,7 @@ test('100 entries exceed a single blob but work as separate sync items', async (
   assert.ok(a.meta.usedBytes < 102400);
 });
 test('malformed cloud is rejected and corrupt local sync cache disables safely', async () => {
-  assert.throws(() => decodeCloud({ [SETTINGS_KEY]: { v: 1, clock: { t: 1, d: 'a' } } }), /设置/);
+  assert.throws(() => decodeCloud({ [SETTINGS_KEY]: { v: 1, clock: { t: 1, d: 'a' } } }), /settings|设置/i);
   const local = new Store({ [STATE_KEY]: custom(), [META_KEY]: { v: 1, device: 'a', tick: 1, enabled: true, records: [{ id: 'bad' }] } });
   const engine = new SyncEngine({ local, sync: new Store() }); await engine.init(); assert.equal(engine.meta.enabled, false); assert.deepEqual(engine.state, custom());
 });

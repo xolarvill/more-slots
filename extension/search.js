@@ -1,4 +1,5 @@
 import { canRequestSuggestions, cleanHistory, localSuggestions, mergeSuggestions, searchDestination } from './search-model.js';
+import { getLocale, t } from './i18n.js';
 
 export function installSearch({ getState, extensionMode }) {
   const $ = id => document.getElementById(id);
@@ -92,9 +93,10 @@ export function installSearch({ getState, extensionMode }) {
     const query = input.value.trim();
     if (query !== previousQuery) active = -1;
     previousQuery = query;
-    const local = localSuggestions(query, getState().shortcuts, history);
+    const locale = getLocale();
+    const local = localSuggestions(query, getState().shortcuts, history, locale);
     const online = getState().settings.liveSuggestions && canRequestSuggestions(query);
-    const localMessage = query ? 'Enter 搜索 · ↑↓ 选择' : history.length ? '最近搜索与快捷方式' : '常用快捷方式 · 输入以搜索';
+    const localMessage = query ? t('searchStatusTyping') : history.length ? t('searchStatusRecent') : t('searchStatusDefault');
     paint(local, localMessage);
     if (!online) return;
     const current = generation;
@@ -105,7 +107,7 @@ export function installSearch({ getState, extensionMode }) {
       try {
         const url = new URL('https://suggestqueries.google.com/complete/search');
         url.searchParams.set('client', 'chrome');
-        url.searchParams.set('hl', navigator.language || 'zh-CN');
+        url.searchParams.set('hl', getState().settings.language === 'auto' ? (navigator.language || locale) : locale);
         url.searchParams.set('q', query);
         const response = await fetch(url, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
         if (!response.ok) throw new Error('Suggestion service unavailable');
@@ -113,9 +115,9 @@ export function installSearch({ getState, extensionMode }) {
         if (text.length > 65536) throw new Error('Suggestion response too large');
         const payload = JSON.parse(text);
         if (current !== generation || document.activeElement !== input) return;
-        paint(mergeSuggestions(local, payload), localMessage);
+        paint(mergeSuggestions(local, payload, getLocale()), localMessage);
       } catch {
-        if (current === generation && document.activeElement === input) paint(local, 'Google 联想暂不可用 · 可继续搜索');
+        if (current === generation && document.activeElement === input) paint(local, t('searchStatusUnavailable'));
       } finally { clearTimeout(timeout); if (request === controller) request = null; }
     }, 200);
   }
@@ -128,7 +130,7 @@ export function installSearch({ getState, extensionMode }) {
     $('search-form').setAttribute('aria-busy', 'true');
     if (aiMode) {
       const button = shell.querySelector('.ai-mode');
-      button.querySelector('span').textContent = '正在打开…';
+      button.querySelector('span').textContent = t('aiModeOpening');
       button.disabled = true;
     }
     const query = String(value).trim();
@@ -167,7 +169,7 @@ export function installSearch({ getState, extensionMode }) {
   clearButton.addEventListener('click', async () => {
     const previous = history;
     history = [];
-    try { await saveHistory(); } catch { history = previous; status.textContent = '清除失败，请重试'; return; }
+    try { await saveHistory(); } catch { history = previous; status.textContent = t('searchStatusClearError'); return; }
     input.focus();
     update();
   });
@@ -176,7 +178,7 @@ export function installSearch({ getState, extensionMode }) {
     $('search-form').removeAttribute('aria-busy');
     const button = shell.querySelector('.ai-mode');
     button.disabled = false;
-    button.querySelector('span').textContent = 'AI Mode';
+    button.querySelector('span').textContent = t('aiModeLabel');
   });
   loadHistory().then(() => { if (document.activeElement === input) update(); });
   return { refresh: update };

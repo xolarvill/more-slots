@@ -25,7 +25,7 @@
 .bookmark-menu-item:disabled{opacity:.5;cursor:default}
 .bookmark-empty{color:var(--muted);margin:10px 16px;font-size:12px}
 .bookmark-manager{border-top:1px solid var(--border);margin-top:5px;padding-top:10px}
-@media(max-width:480px){.bookmark-bar{padding:0 6px}.bookmark-item{max-width:120px}.bookmark-hint{font-size:11px}.bookmark-enable{font-size:11px}.all-bookmarks{max-width:110px;padding-left:8px}}
+@media(max-width:480px){.bookmark-bar{padding:0 6px}.bookmark-item{max-width:120px}.bookmark-hint{font-size:11px}.bookmark-enable{font-size:11px}.all-bookmarks{max-width:128px;padding-left:8px}}
 .shortcut-link{user-select:none;-webkit-user-select:none;-webkit-user-drag:none;touch-action:pan-y}
 .shortcut-icon,.shortcut-icon img{-webkit-user-drag:none;user-select:none}
 .shortcut-icon{cursor:grab}

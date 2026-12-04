@@ -1,5 +1,6 @@
 import { initialState, validateState } from './model.js';
 import { BACKUP_KEY, META_KEY, SETTINGS_KEY, SITE_PREFIX, STATE_KEY, checkQuota, decodeCloud, isStarter, materialize, mergeFirstJoin, mergeRecords, same, winner } from './sync-model.js';
+import { resolveLocale, t } from './i18n.js';
 
 export class SyncEngine {
   constructor({ local, sync, now = Date.now, uuid = () => crypto.randomUUID() }) {
@@ -7,12 +8,20 @@ export class SyncEngine {
     this.records = new Map(); this.settings = null; this.loaded = false;
     this.knownRemote = new Set();
   }
+  loc() {
+    return resolveLocale(this.state?.settings?.language);
+  }
+  setDetail(code, arg = null) {
+    this.meta.detailCode = code;
+    this.meta.detailArg = arg;
+    this.meta.detail = t(code, arg ? { error: arg } : null, this.loc());
+  }
   async init() {
     if (this.loaded) return;
     const data = await this.local.get([STATE_KEY, META_KEY, BACKUP_KEY]);
     this.state = data[STATE_KEY] ? validateState(data[STATE_KEY]) : initialState();
     const stored = data[META_KEY];
-    this.meta = { v: 1, enabled: false, joined: false, device: this.uuid(), tick: 0, phase: 'off', detail: '未启用同步', usedBytes: 0, pending: false, lastSubmitted: null, lastReceived: null };
+    this.meta = { v: 1, enabled: false, joined: false, device: this.uuid(), tick: 0, phase: 'off', detailCode: 'syncDetailOff', detailArg: null, detail: t('syncDetailOff', null, this.loc()), usedBytes: 0, pending: false, lastSubmitted: null, lastReceived: null };
     if (stored?.v === 1 && typeof stored.device === 'string' && Number.isSafeInteger(stored.tick)) {
       this.meta = { ...this.meta, ...stored };
       this.knownRemote = new Set(Array.isArray(stored.knownRemote) ? stored.knownRemote.filter(id => typeof id === 'string') : []);
@@ -24,7 +33,7 @@ export class SyncEngine {
         this.records = saved.records; this.settings = saved.settings;
       } catch {
         this.meta.enabled = false; this.meta.joined = false; this.meta.pending = false;
-        this.meta.phase = 'error'; this.meta.detail = '同步缓存无效，已保留本机配置，请重新启用同步';
+        this.meta.phase = 'error'; this.setDetail('syncDetailCacheInvalid');
       }
     }
     this.hasBackup = Boolean(data[BACKUP_KEY]);
@@ -36,7 +45,7 @@ export class SyncEngine {
     for (const record of [...cloud.records.values(), ...(cloud.settings ? [cloud.settings] : [])]) this.meta.tick = Math.max(this.meta.tick, record.clock.t);
   }
   status() {
-    return { enabled: this.meta.enabled, phase: this.meta.phase, detail: this.meta.detail, usedBytes: this.meta.usedBytes, pending: this.meta.pending, lastSubmitted: this.meta.lastSubmitted, lastReceived: this.meta.lastReceived, hasBackup: this.hasBackup, count: this.state.shortcuts.length };
+    return { enabled: this.meta.enabled, phase: this.meta.phase, detail: this.meta.detail, detailCode: this.meta.detailCode ?? null, detailArg: this.meta.detailArg ?? null, usedBytes: this.meta.usedBytes, pending: this.meta.pending, lastSubmitted: this.meta.lastSubmitted, lastReceived: this.meta.lastReceived, hasBackup: this.hasBackup, count: this.state.shortcuts.length };
   }
   result(extra = {}) { return { state: this.state, status: this.status(), ...extra }; }
   async persist(extra = {}) {
@@ -66,7 +75,7 @@ export class SyncEngine {
       this.capture(base, next);
       this.state = materialize(this.records, this.settings);
     }
-    if (this.meta.enabled) { this.meta.pending = true; this.meta.phase = 'queued'; this.meta.detail = '本机已保存，等待提交给 Chrome'; }
+    if (this.meta.enabled) { this.meta.pending = true; this.meta.phase = 'queued'; this.setDetail('syncDetailQueued'); }
     await this.persist();
     return this.result();
   }
@@ -77,7 +86,7 @@ export class SyncEngine {
     if (!this.meta.joined) {
       const remote = cloud.exists ? materialize(cloud.records, cloud.settings) : null;
       if (remote && !choice && !isStarter(this.state) && !same(this.state, remote)) return this.result({ needsChoice: true, localCount: this.state.shortcuts.length, remoteCount: remote.shortcuts.length });
-      if (choice && !['merge', 'cloud', 'local'].includes(choice)) throw new Error('请选择有效的同步方式');
+      if (choice && !['merge', 'cloud', 'local'].includes(choice)) throw new Error(t('errInvalidSyncChoice', null, this.loc()));
       const before = structuredClone(this.state);
       this.records = new Map(cloud.records); this.settings = cloud.settings;
       if (remote && (choice === 'cloud' || (!choice && isStarter(this.state)))) this.state = remote;
@@ -98,7 +107,7 @@ export class SyncEngine {
     return this.flush();
   }
   async disable() {
-    this.meta.enabled = false; this.meta.phase = 'off'; this.meta.detail = '本机同步已关闭';
+    this.meta.enabled = false; this.meta.phase = 'off'; this.setDetail('syncDetailDisabled');
     await this.persist(); return this.result();
   }
   async backup() { return { backup: (await this.local.get(BACKUP_KEY))[BACKUP_KEY] ?? null }; }
@@ -130,11 +139,12 @@ export class SyncEngine {
         this.meta.lastSubmitted = this.now();
       }
       this.meta.pending = false; this.meta.phase = 'ready';
-      this.meta.detail = this.meta.lastSubmitted ? '已提交给 Chrome 同步' : '已读取 Chrome 同步数据';
+      this.setDetail(this.meta.lastSubmitted ? 'syncDetailSubmitted' : 'syncDetailRead');
       await this.persist();
     } catch (error) {
       this.meta.pending = true; this.meta.phase = 'error';
-      this.meta.detail = /QUOTA|MAX_ITEMS|限额|100 KB|8 KB|空间/i.test(error.message) ? '同步容量或写入频率达到 Chrome 限额，本机数据已保存；稍后重试或减少同步内容' : `同步暂不可用，本机数据已保存：${String(error.message).slice(0, 160)}`;
+      if (/QUOTA|MAX_ITEMS|limit|quota|限额|100 KB|8 KB|空间/i.test(error.message)) this.setDetail('syncDetailQuota');
+      else this.setDetail('syncDetailError', String(error.message).slice(0, 160));
       await this.persist();
     }
     return this.result();

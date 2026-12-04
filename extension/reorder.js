@@ -1,7 +1,9 @@
+import { t } from './i18n.js';
+
 export function reorderVisible(shortcuts, orderedIds) {
   const ids = new Set(orderedIds);
   const lookup = new Map(shortcuts.map(item => [item.id, item]));
-  if (ids.size !== orderedIds.length || orderedIds.some(id => !lookup.has(id))) throw new Error('快捷方式顺序无效');
+  if (ids.size !== orderedIds.length || orderedIds.some(id => !lookup.has(id))) throw new Error(t('errInvalidOrder'));
   let index = 0;
   return shortcuts.map(item => ids.has(item.id) ? lookup.get(orderedIds[index++]) : item);
 }

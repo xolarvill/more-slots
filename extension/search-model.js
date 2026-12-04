@@ -1,4 +1,5 @@
 import { normalizeUrl } from './model.js';
+import { getLocale, t } from './i18n.js';
 
 export function searchDestination(value, aiMode = false) {
   const query = String(value).trim();
@@ -25,17 +26,17 @@ export function cleanHistory(value) {
   }).map(item => item.trim()).slice(0, 50);
 }
 
-export function localSuggestions(query, shortcuts, history) {
+export function localSuggestions(query, shortcuts, history, locale = getLocale()) {
   const value = query.trim();
   const key = value.toLocaleLowerCase();
   const results = [];
   if (value) {
     const destination = searchDestination(value);
-    results.push({ type: destination.isSearch ? 'search' : 'url', label: value, value, detail: destination.isSearch ? 'Google 搜索' : '直接访问' });
+    results.push({ type: destination.isSearch ? 'search' : 'url', label: value, value, detail: t(destination.isSearch ? 'detailGoogleSearch' : 'detailOpenUrl', null, locale) });
   }
   const recent = cleanHistory(history).filter(text => !key || text.toLocaleLowerCase().includes(key)).slice(0, key ? 2 : 3);
   for (const text of recent) {
-    if (text.toLocaleLowerCase() !== key) results.push({ type: 'history', label: text, value: text, detail: '最近搜索' });
+    if (text.toLocaleLowerCase() !== key) results.push({ type: 'history', label: text, value: text, detail: t('detailRecentSearch', null, locale) });
   }
   const matches = shortcuts.filter(item => !key || `${item.name} ${item.url}`.toLocaleLowerCase().includes(key)).slice(0, key ? 3 : 5);
   for (const item of matches) results.push({ type: 'shortcut', label: item.name, value: item.url, detail: new URL(item.url).hostname });
@@ -47,14 +48,15 @@ export function canRequestSuggestions(value) {
   return query.length > 0 && query.length <= 200 && searchDestination(query)?.isSearch === true;
 }
 
-export function mergeSuggestions(local, payload) {
+export function mergeSuggestions(local, payload, locale = getLocale()) {
   if (!Array.isArray(payload) || !Array.isArray(payload[1])) return local;
   const result = [...local];
   const seen = new Set(local.flatMap(item => [item.label.toLocaleLowerCase(), item.value.toLocaleLowerCase()]));
+  const detail = t('detailGoogleSuggest', null, locale);
   for (const text of payload[1]) {
     if (typeof text !== 'string' || !text.trim() || text.length > 200 || seen.has(text.toLocaleLowerCase())) continue;
     seen.add(text.toLocaleLowerCase());
-    result.push({ type: 'search', label: text.trim(), value: text.trim(), detail: 'Google 联想' });
+    result.push({ type: 'search', label: text.trim(), value: text.trim(), detail });
     if (result.length >= 8) break;
   }
   return result.slice(0, 8);

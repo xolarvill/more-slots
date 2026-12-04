@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "More Slots · 更多快捷方式",
+  "name": "__MSG_extName__",
   "version": "1.4.0",
-  "description": "熟悉的新标签页，自由设置快捷方式数量与列数，支持 Google 搜索联想、本机备份与 Chrome 同步。",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "permissions": [
     "storage",
     "favicon",

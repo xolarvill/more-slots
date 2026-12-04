@@ -1,5 +1,6 @@
 import { SyncEngine } from './sync-engine.js';
 import { SITE_PREFIX, SETTINGS_KEY } from './sync-model.js';
+import { t } from './i18n.js';
 
 const engine = new SyncEngine({ local: chrome.storage.local, sync: chrome.storage.sync });
 let queue = Promise.resolve();
@@ -26,7 +27,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       case 'disable': clearTimeout(timer); await chrome.alarms.clear('more-slots-sync'); return engine.disable();
       case 'sync': return engine.flush();
       case 'backup': return engine.backup();
-      default: throw new Error('未知同步操作');
+      default: throw new Error(t('errUnknownSyncAction', null, engine.loc()));
     }
   }).then(result => {
     if (result.status?.enabled && result.status.pending && result.status.phase === 'error') chrome.alarms.create('more-slots-sync', { delayInMinutes: 1 });

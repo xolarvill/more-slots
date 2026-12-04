@@ -1,4 +1,5 @@
 import { bookmarkLabel, bookmarkUrl, bookmarkView } from './bookmark-model.js';
+import { getLocale, t } from './i18n.js';
 
 function glyph(kind) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -19,7 +20,7 @@ export function installBookmarks({ getState, extensionMode }) {
   const overflow = $('bookmark-overflow');
   const all = $('all-bookmarks');
   const layer = $('bookmark-menus');
-  let view = bookmarkView([]);
+  let view = bookmarkView([], getLocale());
   let entries = [];
   let hiddenEntries = [];
   let menus = [];
@@ -68,7 +69,7 @@ export function installBookmarks({ getState, extensionMode }) {
     close();
     if (extensionMode) {
       try { await chrome.tabs.create({ url: 'chrome://bookmarks/' }); }
-      catch { hint.hidden = false; hint.textContent = '无法打开书签管理器，请从 Chrome 菜单打开'; }
+      catch { hint.hidden = false; hint.textContent = t('errBookmarkManager'); }
     }
   }
   function itemElement(entry, depth) {
@@ -79,7 +80,7 @@ export function installBookmarks({ getState, extensionMode }) {
     element.className = depth < 0 ? 'bookmark-item' : 'bookmark-menu-item';
     if (depth >= 0) { element.setAttribute('role', 'menuitem'); element.tabIndex = -1; }
     if (element.tagName === 'BUTTON') element.type = 'button';
-    const label = entry.label ?? bookmarkLabel(node);
+    const label = entry.label ?? bookmarkLabel(node, getLocale());
     const text = document.createElement('span');
     text.className = 'bookmark-label';
     text.textContent = label;
@@ -115,7 +116,7 @@ export function installBookmarks({ getState, extensionMode }) {
           try {
             if (event.ctrlKey || event.metaKey || event.shiftKey || getState().settings.newTab) await chrome.tabs.create({ url });
             else await chrome.tabs.update({ url });
-          } catch { hint.hidden = false; hint.textContent = 'Chrome 不允许打开此书签，请检查地址或文件访问权限'; }
+          } catch { hint.hidden = false; hint.textContent = t('errBookmarkBlocked'); }
         }
         // Removing the clicked anchor synchronously can cancel normal navigation.
         setTimeout(() => close(), 0);
@@ -123,7 +124,7 @@ export function installBookmarks({ getState, extensionMode }) {
       element.addEventListener('pointerenter', () => { clearTimeout(hoverTimer); if (depth >= 0) closeFrom(depth + 1); });
     } else {
       element.disabled = true;
-      element.title += '\n此类书签不支持在扩展中执行';
+      element.title += `\n${t('bookmarkUnsupportedTitle')}`;
     }
     return element;
   }
@@ -133,19 +134,19 @@ export function installBookmarks({ getState, extensionMode }) {
     const menu = document.createElement('div');
     menu.className = 'bookmark-menu';
     menu.setAttribute('role', 'menu');
-    menu.setAttribute('aria-label', anchor.textContent.trim() || anchor.getAttribute('aria-label') || '书签');
+    menu.setAttribute('aria-label', anchor.textContent.trim() || anchor.getAttribute('aria-label') || t('bookmarkMenuDefaultAria'));
     for (const item of items) menu.append(itemElement(item, depth));
     if (!items.length) {
       const empty = document.createElement('p');
       empty.className = 'bookmark-empty';
-      empty.textContent = '此文件夹为空';
+      empty.textContent = t('bookmarkFolderEmpty');
       menu.append(empty);
     }
     if (showManager) {
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'bookmark-menu-item bookmark-manager';
       button.setAttribute('role', 'menuitem'); button.tabIndex = -1;
-      button.textContent = '打开书签管理器';
+      button.textContent = t('openBookmarkManager');
       button.addEventListener('click', manager);
       menu.append(button);
     }
@@ -205,15 +206,15 @@ export function installBookmarks({ getState, extensionMode }) {
     close();
     bar.hidden = !getState().settings.showBookmarks;
     if (bar.hidden) return;
-    if (!extensionMode) { showPrompt('加载扩展后，可在这里显示 Chrome 书签'); enable.hidden = true; return; }
+    if (!extensionMode) { showPrompt(t('bookmarkLoadRequired')); enable.hidden = true; return; }
     try {
       const granted = await chrome.permissions.contains({ permissions: ['bookmarks'] });
       if (current !== generation) return;
-      if (!granted) { showPrompt('只在新标签页显示你的 Chrome 书签'); return; }
+      if (!granted) { showPrompt(t('bookmarkHintInitial')); return; }
       attachListeners();
       const tree = await chrome.bookmarks.getTree();
       if (current !== generation) return;
-      view = bookmarkView(tree);
+      view = bookmarkView(tree, getLocale());
       hint.hidden = enable.hidden = true;
       all.hidden = false;
       strip.replaceChildren();
@@ -222,16 +223,16 @@ export function installBookmarks({ getState, extensionMode }) {
         strip.append(element);
         return { ...entry, element };
       });
-      if (!entries.length) { hint.hidden = false; hint.textContent = '书签栏还没有书签，可从「所有书签」查看'; }
+      if (!entries.length) { hint.hidden = false; hint.textContent = t('bookmarkEmptyBar'); }
       layout();
-    } catch { if (current === generation) showPrompt('暂时无法读取书签，请重新启用'); }
+    } catch { if (current === generation) showPrompt(t('bookmarkReadError')); }
   }
   enable.addEventListener('click', async () => {
     try {
       const granted = await chrome.permissions.request({ permissions: ['bookmarks'] });
       if (granted) await refresh();
-      else hint.textContent = '尚未授权；点击「启用书签栏」可重新选择';
-    } catch { hint.textContent = '无法启用书签栏，请稍后重试'; }
+      else hint.textContent = t('bookmarkNotGranted');
+    } catch { hint.textContent = t('bookmarkEnableError'); }
   });
   all.addEventListener('click', () => {
     if (menus[0]?.anchor === all) close(true);

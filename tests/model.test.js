@@ -22,6 +22,7 @@ test('1.0.0 stored settings and backups upgrade without losing shortcuts', () =>
   state.settings.columns = 9;
   delete state.settings.liveSuggestions;
   delete state.settings.showBookmarks;
+  delete state.settings.language;
   const parsed = validateState(JSON.parse(JSON.stringify(state)));
   assert.deepEqual(parsed.shortcuts, state.shortcuts);
   assert.equal(parsed.settings.visibleCount, 0);
@@ -29,9 +30,10 @@ test('1.0.0 stored settings and backups upgrade without losing shortcuts', () =>
   assert.equal('showPromos' in parsed.settings, false);
   assert.equal(parsed.settings.liveSuggestions, true);
   assert.equal(parsed.settings.showBookmarks, true);
+  assert.equal(parsed.settings.language, 'auto');
 });
 test('unsafe backups and out-of-range settings are rejected', () => {
-  for (const patch of [{ visibleCount: -1 }, { visibleCount: 1.5 }, { columns: 13 }, { theme: 'oops' }, { newTab: 'true' }, { liveSuggestions: 'true' }, { showBookmarks: 'true' }]) {
+  for (const patch of [{ visibleCount: -1 }, { visibleCount: 1.5 }, { columns: 13 }, { theme: 'oops' }, { language: 'fr' }, { newTab: 'true' }, { liveSuggestions: 'true' }, { showBookmarks: 'true' }]) {
     const state = initialState();
     Object.assign(state.settings, patch);
     assert.throws(() => validateState(state));

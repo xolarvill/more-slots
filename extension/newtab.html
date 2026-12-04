@@ -1,91 +1,92 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>新标签页 · More Slots</title>
+  <title>New Tab · More Slots</title>
   <link rel="icon" href="assets/icon-48.png">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <nav id="bookmark-bar" class="bookmark-bar" aria-label="书签栏">
-    <span id="bookmark-hint" class="bookmark-hint">只在新标签页显示你的 Chrome 书签</span>
-    <button id="enable-bookmarks" class="bookmark-enable" type="button">启用书签栏</button>
+  <nav id="bookmark-bar" class="bookmark-bar" aria-label="Bookmarks bar" data-i18n-aria-label="bookmarkBarAria">
+    <span id="bookmark-hint" class="bookmark-hint" data-i18n="bookmarkHintInitial">Show your Chrome bookmarks only on the New Tab page</span>
+    <button id="enable-bookmarks" class="bookmark-enable" type="button" data-i18n="bookmarkEnable">Enable bookmarks bar</button>
     <div id="bookmark-items" class="bookmark-items"></div>
-    <button id="bookmark-overflow" class="bookmark-overflow" type="button" aria-label="更多书签" aria-haspopup="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m7-12 6 6-6 6"/></svg></button>
-    <button id="all-bookmarks" class="bookmark-item all-bookmarks" type="button" aria-haspopup="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10H3z"/></svg><span>所有书签</span></button>
+    <button id="bookmark-overflow" class="bookmark-overflow" type="button" aria-label="More bookmarks" data-i18n-aria-label="bookmarkOverflowAria" aria-haspopup="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m7-12 6 6-6 6"/></svg></button>
+    <button id="all-bookmarks" class="bookmark-item all-bookmarks" type="button" aria-haspopup="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10H3z"/></svg><span data-i18n="allBookmarks">All bookmarks</span></button>
   </nav>
   <div id="bookmark-menus"></div>
   <header class="topbar">
     <div class="apps-wrap">
-      <button id="apps-toggle" class="icon-button" aria-label="Google 应用" aria-expanded="false" aria-controls="apps-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h3v3H4zm6.5 0h3v3h-3zM17 4h3v3h-3zM4 10.5h3v3H4zm6.5 0h3v3h-3zm6.5 0h3v3h-3zM4 17h3v3H4zm6.5 0h3v3h-3zm6.5 0h3v3h-3z" fill="currentColor" stroke="none"/></svg></button>
-      <nav id="apps-panel" class="apps-panel" aria-label="Google 应用" hidden>
-        <a href="https://www.google.com/">搜索</a><a href="https://mail.google.com/">Gmail</a><a href="https://drive.google.com/">云端硬盘</a><a href="https://calendar.google.com/">日历</a><a href="https://maps.google.com/">地图</a><a href="https://photos.google.com/">相册</a><a href="https://docs.google.com/">文档</a><a href="https://www.youtube.com/">YouTube</a><a href="https://gemini.google.com/">Gemini</a>
+      <button id="apps-toggle" class="icon-button" aria-label="Google apps" data-i18n-aria-label="googleAppsAria" aria-expanded="false" aria-controls="apps-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h3v3H4zm6.5 0h3v3h-3zM17 4h3v3h-3zM4 10.5h3v3H4zm6.5 0h3v3h-3zm6.5 0h3v3h-3zM4 17h3v3H4zm6.5 0h3v3h-3zm6.5 0h3v3h-3z" fill="currentColor" stroke="none"/></svg></button>
+      <nav id="apps-panel" class="apps-panel" aria-label="Google apps" data-i18n-aria-label="googleAppsAria" hidden>
+        <a href="https://www.google.com/" data-i18n="appSearch">Search</a><a href="https://mail.google.com/" data-i18n="appGmail">Gmail</a><a href="https://drive.google.com/" data-i18n="appDrive">Drive</a><a href="https://calendar.google.com/" data-i18n="appCalendar">Calendar</a><a href="https://maps.google.com/" data-i18n="appMaps">Maps</a><a href="https://photos.google.com/" data-i18n="appPhotos">Photos</a><a href="https://docs.google.com/" data-i18n="appDocs">Docs</a><a href="https://www.youtube.com/" data-i18n="appYouTube">YouTube</a><a href="https://gemini.google.com/" data-i18n="appGemini">Gemini</a>
       </nav>
     </div>
-    <a class="account icon-button" href="https://myaccount.google.com/" aria-label="Google 账号"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></a>
+    <a class="account icon-button" href="https://myaccount.google.com/" aria-label="Google Account" data-i18n-aria-label="googleAccountAria"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></a>
   </header>
   <main>
     <img class="google-logo" src="assets/google-logo.png" width="272" height="92" alt="Google">
     <div id="search-shell" class="search-shell">
     <form id="search-form" class="search-box" role="search" action="https://www.google.com/search">
-      <button type="submit" hidden tabindex="-1" aria-hidden="true">搜索</button>
+      <button type="submit" hidden tabindex="-1" aria-hidden="true" data-i18n="searchSubmit">Search</button>
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-      <input id="search" name="q" role="combobox" aria-label="搜索 Google 或输入网址" placeholder="搜索 Google 或输入网址" autocomplete="off" aria-autocomplete="list" aria-controls="search-options" aria-expanded="false" spellcheck="false">
-      <a class="icon-button" href="https://www.google.com/" aria-label="前往 Google 使用语音搜索" title="前往 Google 使用语音搜索"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="none"/><path d="M6 10v1a6 6 0 0 0 12 0v-1M12 17v4M9 21h6"/></svg></a>
-      <a class="icon-button" href="https://lens.google/" aria-label="Google Lens 图片搜索" title="Google Lens 图片搜索"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5a2 2 0 0 0-2 2v3M16 4h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3"/><circle cx="12" cy="12" r="4"/><circle cx="19" cy="20" r="1" fill="currentColor"/></svg></a>
-      <button type="submit" name="udm" value="50" class="ai-mode" title="用 Google AI Mode 提问；留空可直接打开" aria-label="打开 Google AI Mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 2 1.5 4.5L22 8l-4.5 1.5L16 14l-1.5-4.5L10 8l4.5-1.5zM14 18l5 5"/><path d="M10 4a8 8 0 1 0 4 14"/></svg><span>AI Mode</span></button>
+      <input id="search" name="q" role="combobox" aria-label="Search Google or type a URL" data-i18n-aria-label="searchPlaceholder" placeholder="Search Google or type a URL" data-i18n-placeholder="searchPlaceholder" autocomplete="off" aria-autocomplete="list" aria-controls="search-options" aria-expanded="false" spellcheck="false">
+      <a class="icon-button" href="https://www.google.com/" aria-label="Open Google to use voice search" data-i18n-aria-label="searchVoiceAria" title="Open Google to use voice search" data-i18n-title="searchVoiceAria"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor" stroke="none"/><path d="M6 10v1a6 6 0 0 0 12 0v-1M12 17v4M9 21h6"/></svg></a>
+      <a class="icon-button" href="https://lens.google/" aria-label="Search by image with Google Lens" data-i18n-aria-label="searchLensAria" title="Search by image with Google Lens" data-i18n-title="searchLensAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5a2 2 0 0 0-2 2v3M16 4h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3"/><circle cx="12" cy="12" r="4"/><circle cx="19" cy="20" r="1" fill="currentColor"/></svg></a>
+      <button type="submit" name="udm" value="50" class="ai-mode" title="Ask with Google AI Mode; leave empty to open directly" data-i18n-title="aiModeTitle" aria-label="Open Google AI Mode" data-i18n-aria-label="aiModeAria"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 2 1.5 4.5L22 8l-4.5 1.5L16 14l-1.5-4.5L10 8l4.5-1.5zM14 18l5 5"/><path d="M10 4a8 8 0 1 0 4 14"/></svg><span data-i18n="aiModeLabel">AI Mode</span></button>
     </form>
     <div id="search-dropdown" class="search-dropdown" hidden>
-      <div id="search-options" role="listbox" aria-label="搜索建议"></div>
-      <div class="search-footer"><span id="search-status" role="status" aria-live="polite"></span><button id="clear-search-history" type="button" hidden>清除最近搜索</button></div>
+      <div id="search-options" role="listbox" aria-label="Search suggestions" data-i18n-aria-label="searchSuggestionsAria"></div>
+      <div class="search-footer"><span id="search-status" role="status" aria-live="polite"></span><button id="clear-search-history" type="button" hidden data-i18n="clearSearchHistory">Clear recent searches</button></div>
     </div>
     </div>
-    <section class="shortcuts-section" aria-label="快捷方式">
+    <section class="shortcuts-section" aria-label="Shortcuts" data-i18n-aria-label="shortcutsAria">
       <div id="shortcuts" class="shortcuts"></div>
-      <button id="show-more" class="text-button" hidden>显示更多</button>
+      <button id="show-more" class="text-button" hidden data-i18n="showMoreButton">Show more</button>
       <p id="grid-hint" class="grid-hint" hidden></p>
     </section>
   </main>
-  <button id="customize" class="customize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/></svg><span>自定义 More Slots</span></button>
+  <button id="customize" class="customize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/></svg><span data-i18n="customizeButton">Customize More Slots</span></button>
   <dialog id="shortcut-dialog" aria-labelledby="shortcut-heading">
     <form id="shortcut-form">
-      <h2 id="shortcut-heading">添加快捷方式</h2>
-      <label for="shortcut-name">名称</label><input id="shortcut-name" required maxlength="80" autocomplete="off">
-      <label for="shortcut-url">网址</label><input id="shortcut-url" required placeholder="example.com" maxlength="2048" autocomplete="off" spellcheck="false">
+      <h2 id="shortcut-heading" data-i18n="addShortcutTitle">Add shortcut</h2>
+      <label for="shortcut-name" data-i18n="shortcutNameLabel">Name</label><input id="shortcut-name" required maxlength="80" autocomplete="off">
+      <label for="shortcut-url" data-i18n="shortcutUrlLabel">URL</label><input id="shortcut-url" required placeholder="example.com" maxlength="2048" autocomplete="off" spellcheck="false">
       <p id="shortcut-error" class="error" role="alert"></p>
-      <div class="dialog-actions"><button type="button" data-close="shortcut-dialog" class="secondary">取消</button><button class="primary" type="submit">完成</button></div>
+      <div class="dialog-actions"><button type="button" data-close="shortcut-dialog" class="secondary" data-i18n="cancel">Cancel</button><button class="primary" type="submit" data-i18n="done">Done</button></div>
     </form>
   </dialog>
   <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-heading">
     <form id="settings-form">
-      <div class="dialog-heading"><div><h2 id="settings-heading">自定义新标签页</h2><p>熟悉的样子，更多常用网站。</p></div><button type="button" data-close="settings-dialog" class="icon-button" aria-label="关闭设置">×</button></div>
-      <h3>快捷方式</h3>
-      <div class="setting-row"><label for="visible-count">默认显示数量<small>填 0 显示全部；超出部分可展开</small></label><input id="visible-count" name="visibleCount" type="number" min="0" max="1000" required></div>
-      <div class="setting-row"><label for="columns">每行列数<small>窄窗口会自动适配</small></label><input id="columns" name="columns" type="number" min="3" max="12" required></div>
-      <div class="setting-row"><label for="new-tab">在新标签页打开网站</label><input id="new-tab" name="newTab" type="checkbox"></div>
-      <h3>外观</h3>
-      <div class="setting-row"><label for="show-bookmarks">新标签页内书签栏<small>只在此页面显示；首次使用需授权读取书签</small></label><input id="show-bookmarks" name="showBookmarks" type="checkbox"></div>
-      <div class="setting-row"><label for="theme">主题</label><select id="theme" name="theme"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></div>
-      <div class="setting-row"><label for="live-suggestions">Google 实时联想<small>输入内容会发送至 Google；关闭后仅显示本机建议</small></label><input id="live-suggestions" name="liveSuggestions" type="checkbox"></div>
-      <h3>Chrome 同步</h3>
-      <p class="settings-note">两台 Chrome 需登录同一账号并开启扩展数据同步。同步快捷方式、排序和设置；图标、搜索历史与书签授权留在本机。</p>
-      <p id="sync-status" class="sync-status" role="status">正在读取同步状态…</p>
+      <div class="dialog-heading"><div><h2 id="settings-heading" data-i18n="settingsHeading">Customize New Tab</h2><p data-i18n="settingsSubtitle">The familiar look, with more of your favorite sites.</p></div><button type="button" data-close="settings-dialog" class="icon-button" aria-label="Close settings" data-i18n-aria-label="closeSettingsAria">×</button></div>
+      <h3 data-i18n="sectionShortcuts">Shortcuts</h3>
+      <div class="setting-row"><label for="visible-count"><span data-i18n="settingVisibleCount">Default visible count</span><small data-i18n="settingVisibleCountHint">Enter 0 to show all; extra shortcuts can be expanded</small></label><input id="visible-count" name="visibleCount" type="number" min="0" max="1000" required></div>
+      <div class="setting-row"><label for="columns"><span data-i18n="settingColumns">Columns per row</span><small data-i18n="settingColumnsHint">Narrows automatically on smaller windows</small></label><input id="columns" name="columns" type="number" min="3" max="12" required></div>
+      <div class="setting-row"><label for="new-tab" data-i18n="settingNewTab">Open shortcuts in a new tab</label><input id="new-tab" name="newTab" type="checkbox"></div>
+      <h3 data-i18n="sectionAppearance">Appearance</h3>
+      <div class="setting-row"><label for="show-bookmarks"><span data-i18n="settingShowBookmarks">New Tab bookmarks bar</span><small data-i18n="settingShowBookmarksHint">Shown only on this page; asks for bookmark permission once</small></label><input id="show-bookmarks" name="showBookmarks" type="checkbox"></div>
+      <div class="setting-row"><label for="theme" data-i18n="settingTheme">Theme</label><select id="theme" name="theme"><option value="system" data-i18n="themeSystem">System</option><option value="light" data-i18n="themeLight">Light</option><option value="dark" data-i18n="themeDark">Dark</option></select></div>
+      <div class="setting-row"><label for="language" data-i18n="settingLanguage">Language</label><select id="language" name="language"><option value="auto" data-i18n="langAuto">Auto (Browser)</option><option value="en">English</option><option value="zh-CN">简体中文</option></select></div>
+      <div class="setting-row"><label for="live-suggestions"><span data-i18n="settingLiveSuggestions">Google live suggestions</span><small data-i18n="settingLiveSuggestionsHint">Sends your query to Google; turn off for local suggestions only</small></label><input id="live-suggestions" name="liveSuggestions" type="checkbox"></div>
+      <h3 data-i18n="sectionSync">Chrome Sync</h3>
+      <p class="settings-note" data-i18n="syncNote">Both Chrome browsers must sign in to the same account with extension sync enabled. Syncs shortcuts, order, and settings; favicons, search history, and bookmark permission stay local.</p>
+      <p id="sync-status" class="sync-status" role="status" data-i18n="syncStatusLoading">Checking sync status...</p>
       <p id="sync-usage" class="sync-meta"></p><p id="sync-time" class="sync-meta"></p>
-      <div class="sync-actions"><button type="button" id="sync-toggle" class="secondary">启用同步</button><button type="button" id="sync-now" class="secondary" disabled>立即同步</button><button type="button" id="open-chrome-sync" class="text-button">Chrome 同步设置</button></div>
-      <h3>数据备份</h3>
-      <p class="settings-note">本机始终保留一份配置。同步前自动保存快照，也可手动导出到其他设备。</p>
-      <div class="backup-actions"><button type="button" id="export" class="secondary">导出备份</button><button type="button" id="import" class="secondary">导入备份</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
-      <button type="button" id="sync-backup" class="text-button" hidden>下载启用同步前的备份</button>
+      <div class="sync-actions"><button type="button" id="sync-toggle" class="secondary" data-i18n="syncEnable">Enable sync</button><button type="button" id="sync-now" class="secondary" disabled data-i18n="syncNow">Sync now</button><button type="button" id="open-chrome-sync" class="text-button" data-i18n="openChromeSync">Chrome sync settings</button></div>
+      <h3 data-i18n="sectionBackup">Backup</h3>
+      <p class="settings-note" data-i18n="backupNote">A local copy is always kept on this device. A snapshot is saved automatically before sync, or you can export one manually.</p>
+      <div class="backup-actions"><button type="button" id="export" class="secondary" data-i18n="exportBackup">Export backup</button><button type="button" id="import" class="secondary" data-i18n="importBackup">Import backup</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
+      <button type="button" id="sync-backup" class="text-button" hidden data-i18n="downloadPreSyncBackup">Download pre-sync backup</button>
       <p id="settings-error" class="error" role="alert"></p>
-      <div class="settings-footer"><span id="shortcut-count"></span><button type="submit" class="primary">保存设置</button></div>
+      <div class="settings-footer"><span id="shortcut-count"></span><button type="submit" class="primary" data-i18n="saveSettings">Save settings</button></div>
     </form>
   </dialog>
-  <dialog id="import-dialog" aria-labelledby="import-heading"><h2 id="import-heading">导入备份</h2><p id="import-description"></p><p class="settings-note">导入会替换当前快捷方式与设置。建议先导出当前备份。</p><div class="dialog-actions"><button class="secondary" data-close="import-dialog">取消</button><button class="primary" id="confirm-import">替换并导入</button></div></dialog>
-  <dialog id="sync-choice-dialog" aria-labelledby="sync-choice-heading"><h2 id="sync-choice-heading">首次连接 Chrome 同步</h2><p id="sync-choice-count" class="settings-note"></p><p class="settings-note">合并会保留两边独有的网站；同网址保留 Chrome 中的条目，采用其排序和设置。本机原配置会自动留存一份备份。</p><div class="sync-choices"><button type="button" class="primary" data-sync-choice="merge">合并两份配置</button><button type="button" class="secondary" data-sync-choice="cloud">使用 Chrome 中的配置</button><button type="button" class="secondary danger" data-sync-choice="local">用本机替换 Chrome 中的配置</button><button type="button" class="text-button" data-close="sync-choice-dialog">暂不启用</button></div></dialog>
-  <div id="shortcut-menu" class="shortcut-menu" role="menu" aria-label="快捷方式操作" hidden><button role="menuitem" data-action="edit">编辑快捷方式</button><button role="menuitem" data-action="left">向前移动</button><button role="menuitem" data-action="right">向后移动</button><button role="menuitem" data-action="delete" class="danger">移除</button></div>
-  <div id="toast" class="toast" role="status" hidden><span></span><button id="undo" hidden>撤销</button></div>
+  <dialog id="import-dialog" aria-labelledby="import-heading"><h2 id="import-heading" data-i18n="importHeading">Import backup</h2><p id="import-description"></p><p class="settings-note" data-i18n="importWarning">Importing will replace your current shortcuts and settings. Exporting a backup first is recommended.</p><div class="dialog-actions"><button class="secondary" data-close="import-dialog" data-i18n="cancel">Cancel</button><button class="primary" id="confirm-import" data-i18n="confirmImport">Replace and import</button></div></dialog>
+  <dialog id="sync-choice-dialog" aria-labelledby="sync-choice-heading"><h2 id="sync-choice-heading" data-i18n="syncChoiceHeading">First-time Chrome Sync setup</h2><p id="sync-choice-count" class="settings-note"></p><p class="settings-note" data-i18n="syncChoiceNote">Merge keeps unique sites from both sides; for matching URLs it keeps Chrome Sync entries, order, and settings. Your local setup is backed up automatically.</p><div class="sync-choices"><button type="button" class="primary" data-sync-choice="merge" data-i18n="syncChoiceMerge">Merge both</button><button type="button" class="secondary" data-sync-choice="cloud" data-i18n="syncChoiceCloud">Use Chrome Sync data</button><button type="button" class="secondary danger" data-sync-choice="local" data-i18n="syncChoiceLocal">Replace Chrome Sync with local</button><button type="button" class="text-button" data-close="sync-choice-dialog" data-i18n="syncChoiceLater">Not now</button></div></dialog>
+  <div id="shortcut-menu" class="shortcut-menu" role="menu" aria-label="Shortcut actions" data-i18n-aria-label="shortcutMenuAria" hidden><button role="menuitem" data-action="edit" data-i18n="menuEdit">Edit shortcut</button><button role="menuitem" data-action="left" data-i18n="menuMoveLeft">Move forward</button><button role="menuitem" data-action="right" data-i18n="menuMoveRight">Move backward</button><button role="menuitem" data-action="delete" class="danger" data-i18n="menuDelete">Remove</button></div>
+  <div id="toast" class="toast" role="status" hidden><span></span><button id="undo" hidden data-i18n="undo">Undo</button></div>
 </body>
 </html>
